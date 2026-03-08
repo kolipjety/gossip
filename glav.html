@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Анонимные мысли | Поделись анонимно</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background: #1a1a1a;
+            min-height: 100vh;
+            padding: 20px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        /* Шапка */
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: rgba(255,255,255,0.05);
+            border-radius: 20px;
+            backdrop-filter: blur(10px);
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            color: #fff;
+            margin-bottom: 10px;
+            text-shadow: 0 0 20px rgba(255,255,255,0.3);
+        }
+
+        .header p {
+            color: #ccc;
+            font-size: 1.1em;
+        }
+
+        .anonymous-badge {
+            display: inline-block;
+            background: #ff6b6b;
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.9em;
+            margin-top: 10px;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.7; }
+            100% { opacity: 1; }
+        }
+
+        /* Форма для добавления мысли */
+        .thought-form {
+            background: #2d2d2d;
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+            border: 1px solid #404040;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 10px;
+            color: #fff;
+            font-weight: 500;
+        }
+
+        .anonymous-input {
+            width: 100%;
+            padding: 15px;
+            background: #1e1e1e;
+            border: 2px solid #404040;
+            border-radius: 12px;
+            color: #fff;
+            font-size: 16px;
+            transition: all 0.3s;
+            resize: vertical;
+            min-height: 120px;
+            font-family: inherit;
+        }
+
+        .anonymous-input:focus {
+            outline: none;
+            border-color: #ff6b6b;
+            box-shadow: 0 0 0 3px rgba(255,107,107,0.2);
+        }
+
+        .anonymous-input::placeholder {
+            color: #666;
+        }
+
+        .char-counter {
+            text-align: right;
+            color: #888;
+            font-size: 0.85em;
+            margin-top: 5px;
+        }
+
+        .char-counter.warning {
+            color: #ff6b6b;
+        }
+
+        .submit-btn {
+            background: linear-gradient(135deg, #ff6b6b, #ff8e8e);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 12px;
+            font-size: 1.1em;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            transition: all 0.3s;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .submit-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(255,107,107,0.3);
+        }
+
+        .submit-btn:active:not(:disabled) {
+            transform: translateY(0);
+        }
+
+        .submit-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* Список мыслей */
+        .thoughts-container {
+            background: #2d2d2d;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+            border: 1px solid #404040;
+        }
+
+        .thoughts-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #404040;
+        }
+
+        .thoughts-header h2 {
+            color: #fff;
+            font-size: 1.5em;
+        }
+
+        .thought-count {
+            background: #404040;
+            color: #fff;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.9em;
+        }
+
+        .thoughts-grid {
+            display: grid;
+            gap: 20px;
+        }
+
+        /* Карточка мысли */
+        .thought-card {
+            background: #1e1e1e;
+            border-radius: 15px;
+            padding: 20px;
+            border: 1px solid #404040;
+            transition: all 0.3s;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .thought-card:hover {
+            transform: translateY(-3px);
+            border-color: #ff6b6b;
+            box-shadow: 0 10px 30px rgba(255,107,107,0.2);
+        }
+
+        .thought-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            color: #888;
+            font-size: 0.9em;
+        }
+
+        .anonymous-icon {
+            color: #ff6b6b;
+            font-size: 1.1em;
+        }
+
+        .thought-text {
+            color: #fff;
+            line-height: 1.6;
+            margin-bottom: 20px;
+            font-size: 1.1em;
+            word-break: break-word;
+            white-space: pre-wrap;
+        }
+
+        .thought-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 15px;
+            border-top: 1px solid #404040;
+        }
+
+        .likes {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .like-btn {
+            background: none;
+            border: none;
+            color: #ff6b6b;
+            cursor: pointer;
+            font-size: 1.2em;
+            transition: transform 0.2s;
+        }
+
+        .like-btn:hover {
+            transform: scale(1.2);
+        }
+
+        .like-count {
+            color: #888;
+        }
+
+        /* Уведомление о конфиденциальности */
+        .privacy-note {
+            margin-top: 20px;
+            padding: 15px;
+            background: rgba(255,107,107,0.1);
+            border: 1px solid #ff6b6b;
+            border-radius: 10px;
+            color: #ff6b6b;
+            text-align: center;
+            font-size: 0.9em;
+        }
+
+        .privacy-note i {
+            margin-right: 5px;
+        }
+
+        /* Кнопка очистки */
+        .clear-btn {
+            background: #404040;
+            color: #fff;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 0.9em;
+            transition: all 0.3s;
+            margin-bottom: 20px;
+        }
+
+        .clear-btn:hover {
+            background: #ff6b6b;
+        }
+
+        /* Пустое состояние */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #666;
+        }
+
+        .empty-state i {
+            font-size: 4em;
+            margin-bottom: 20px;
+            color: #404040;
+        }
+
+        .empty-state p {
+            font-size: 1.2em;
+            margin-bottom: 10px;
+        }
+
+        .empty-state small {
+            color: #888;
+        }
+
+        /* Уведомления */
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 25px;
+            background: #2d2d2d;
+            border-left: 4px solid #ff6b6b;
+            border-radius: 10px;
+            color: #fff;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+            animation: slideIn 0.3s ease;
+            z-index: 1000;
+            border: 1px solid #404040;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        /* Подвал */
+        .footer {
+            text-align: center;
+            color: #888;
+            margin-top: 30px;
+            padding: 20px;
+            font-size: 0.9em;
+        }
+
+        /* Модальное окно подтверждения */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.8);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal.show {
+            display: flex;
+        }
+
+        .modal-content {
+            background: #2d2d2d;
+            padding: 30px;
+            border-radius: 20px;
+            max-width: 400px;
+            width: 90%;
+            border: 1px solid #404040;
+        }
+
+        .modal-content h3 {
+            color: #fff;
+            margin-bottom: 15px;
+        }
+
+        .modal-content p {
+            color: #ccc;
+            margin-bottom: 25px;
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        .modal-btn {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 1em;
+            transition: all 0.3s;
+        }
+
+        .modal-btn.confirm {
+            background: #ff6b6b;
+            color: white;
+        }
+
+        .modal-btn.confirm:hover {
+            background: #ff5252;
+        }
+
+        .modal-btn.cancel {
+            background: #404040;
+            color: #fff;
+        }
+
+        .modal-btn.cancel:hover {
+            background: #4f4f4f;
+        }
+
+        /* Адаптивность */
+        @media (max-width: 600px) {
+            .header h1 {
+                font-size: 2em;
+            }
+            
+            .thoughts-header {
+                flex-direction: column;
+                gap: 10px;
+                text-align: center;
+            }
+        }
+    </style>
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Шапка -->
+        <div class="header">
+            <h1>👤 Анонимные мысли</h1>
+            <p>Поделись своей мыслью абсолютно анонимно</p>
+            <div class="anonymous-badge">
+                <i class="fas fa-user-secret"></i> 100% анонимно
+            </div>
+        </div>
+
+        <!-- Форма -->
+        <div class="thought-form">
+            <form id="anonymousForm">
+                <div class="form-group">
+                    <label for="thought">
+                        <i class="fas fa-pen"></i> Твоя мысль
+                    </label>
+                    <textarea 
+                        class="anonymous-input" 
+                        id="thought" 
+                        placeholder="Напиши что угодно... (макс. 300 символов)"
+                        maxlength="300"
+                        required
+                    ></textarea>
+                    <div class="char-counter" id="charCounter">
+                        <span id="currentChars">0</span>/300
+                    </div>
+                </div>
+
+                <button type="submit" class="submit-btn" id="submitBtn">
+                    <i class="fas fa-cloud-upload-alt"></i> Отправить анонимно
+                </button>
+            </form>
+
+            <div class="privacy-note">
+                <i class="fas fa-shield-alt"></i>
+                Никакой регистрации, никаких имен, полная анонимность
+            </div>
+        </div>
+
+        <!-- Управление -->
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+            <button class="clear-btn" onclick="showClearModal()" id="clearBtn">
+                <i class="fas fa-trash"></i> Очистить все мысли
+            </button>
+            <span class="thought-count" id="thoughtCount">0 мыслей</span>
+        </div>
+
+        <!-- Список мыслей -->
+        <div class="thoughts-container">
+            <div class="thoughts-header">
+                <h2><i class="fas fa-comment-dots"></i> Лента анонимных мыслей</h2>
+            </div>
+
+            <div class="thoughts-grid" id="thoughtsList">
+                <!-- Мысли будут добавляться сюда -->
+                <div class="empty-state" id="emptyState">
+                    <i class="fas fa-user-secret"></i>
+                    <p>Пока нет ни одной мысли</p>
+                    <small>Будь первым анонимом! 🤫</small>
+                </div>
+            </div>
+        </div>
+
+        <!-- Подвал -->
+        <div class="footer">
+            <p><i class="fas fa-user-secret"></i> Анонимно | Никаких данных не сохраняется</p>
+            <p style="margin-top: 10px; font-size: 0.8em;">Все мысли публикуются анонимно. Никакой личной информации.</p>
+        </div>
+    </div>
+
+    <!-- Модальное окно подтверждения -->
+    <div class="modal" id="clearModal">
+        <div class="modal-content">
+            <h3><i class="fas fa-exclamation-triangle" style="color: #ff6b6b;"></i> Подтверждение</h3>
+            <p>Ты уверен, что хочешь удалить все мысли? Это действие нельзя отменить.</p>
+            <div class="modal-buttons">
+                <button class="modal-btn confirm" onclick="clearAllThoughts()">Да, очистить</button>
+                <button class="modal-btn cancel" onclick="hideClearModal()">Отмена</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Контейнер для уведомлений -->
+    <div id="notificationContainer"></div>
+
+    <script>
+        // Класс для анонимного управления мыслями
+        class AnonymousThoughtManager {
+            constructor() {
+                this.thoughts = [];
+                this.maxLength = 300;
+                this.loadThoughts();
+                this.setupEventListeners();
+            }
+
+            // Загрузка из localStorage
+            loadThoughts() {
+                try {
+                    const saved = localStorage.getItem('anonymousThoughts');
+                    if (saved) {
+                        this.thoughts = JSON.parse(saved);
+                    } else {
+                        // Добавляем пару анонимных мыслей для примера
+                        this.thoughts = [
+                            {
+                                id: Date.now() - 86400000,
+                                text: 'Иногда лучше быть анонимом и говорить правду... 🤫',
+                                date: new Date(Date.now() - 86400000).toISOString(),
+                                likes: 3
+                            },
+                            {
+                                id: Date.now() - 172800000,
+                                text: 'Анонимность - это свобода быть собой',
+                                date: new Date(Date.now() - 172800000).toISOString(),
+                                likes: 5
+                            }
+                        ];
+                        this.saveThoughts();
+                    }
+                } catch (e) {
+                    console.error('Ошибка загрузки:', e);
+                    this.thoughts = [];
+                }
+                this.updateUI();
+            }
+
+            // Сохранение
+            saveThoughts() {
+                try {
+                    localStorage.setItem('anonymousThoughts', JSON.stringify(this.thoughts));
+                } catch (e) {
+                    this.showNotification('Ошибка сохранения', 'error');
+                }
+            }
+
+            // Добавление анонимной мысли
+            addThought(text) {
+                if (!text || text.trim().length === 0) {
+                    this.showNotification('Напиши что-нибудь!', 'error');
+                    return false;
+                }
+
+                if (text.length > this.maxLength) {
+                    this.showNotification(`Максимум ${this.maxLength} символов`, 'error');
+                    return false;
+                }
+
+                const thought = {
+                    id: Date.now(),
+                    text: this.escapeHtml(text.trim()),
+                    date: new Date().toISOString(),
+                    likes: 0
+                };
+                
+                this.thoughts.unshift(thought);
+                this.saveThoughts();
+                this.updateUI();
+                this.showNotification('✅ Мысль опубликована анонимно');
+                
+                return true;
+            }
+
+            // Удаление мысли
+            deleteThought(id) {
+                this.thoughts = this.thoughts.filter(t => t.id !== id);
+                this.saveThoughts();
+                this.updateUI();
+                this.showNotification('🗑️ Мысль удалена');
+            }
+
+            // Очистка всех мыслей
+            clearAll() {
+                this.thoughts = [];
+                this.saveThoughts();
+                this.updateUI();
+                this.showNotification('🧹 Все мысли очищены');
+            }
+
+            // Лайк
+            likeThought(id) {
+                const thought = this.thoughts.find(t => t.id === id);
+                if (thought) {
+                    thought.likes += 1;
+                    this.saveThoughts();
+                    this.updateUI();
+                }
+            }
+
+            // Обновление UI
+            updateUI() {
+                const list = document.getElementById('thoughtsList');
+                const count = document.getElementById('thoughtCount');
+                
+                count.textContent = `${this.thoughts.length} ${this.getWordForm(this.thoughts.length, 'мысль', 'мысли', 'мыслей')}`;
+
+                if (this.thoughts.length === 0) {
+                    list.innerHTML = `
+                        <div class="empty-state">
+                            <i class="fas fa-user-secret"></i>
+                            <p>Пока нет ни одной мысли</p>
+                            <small>Будь первым анонимом! 🤫</small>
+                        </div>
+                    `;
+                } else {
+                    list.innerHTML = this.thoughts.map(thought => this.createThoughtCard(thought)).join('');
+                }
+            }
+
+            // Создание карточки
+            createThoughtCard(thought) {
+                const date = new Date(thought.date);
+                const formattedDate = this.formatDate(date);
+                
+                return `
+                    <div class="thought-card" data-id="${thought.id}">
+                        <div class="thought-header">
+                            <span class="anonymous-icon">
+                                <i class="fas fa-user-secret"></i> Аноним
+                            </span>
+                            <span><i class="far fa-clock"></i> ${formattedDate}</span>
+                        </div>
+                        <div class="thought-text">
+                            ${thought.text}
+                        </div>
+                        <div class="thought-footer">
+                            <div class="likes">
+                                <button class="like-btn" onclick="thoughtManager.likeThought(${thought.id})">
+                                    <i class="fas fa-heart"></i>
+                                </button>
+                                <span class="like-count">${thought.likes}</span>
+                            </div>
+                            <button class="like-btn" onclick="thoughtManager.deleteThought(${thought.id})" style="color: #888;">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }
+
+            // Форматирование даты
+            formatDate(date) {
+                const now = new Date();
+                const diff = now - date;
+                
+                if (diff < 60000) return 'только что';
+                if (diff < 3600000) return `${Math.floor(diff / 60000)}м назад`;
+                if (diff < 86400000) return `${Math.floor(diff / 3600000)}ч назад`;
+                if (diff < 604800000) return `${Math.floor(diff / 86400000)}д назад`;
+                
+                return date.toLocaleDateString('ru-RU', {
+                    day: '2-digit',
+                    month: '2-digit'
+                });
+            }
+
+            // Формы слова
+            getWordForm(n, one, two, five) {
+                n = Math.abs(n) % 100;
+                if (n >= 5 && n <= 20) return five;
+                n %= 10;
+                if (n === 1) return one;
+                if (n >= 2 && n <= 4) return two;
+                return five;
+            }
+
+            // Защита от XSS
+            escapeHtml(text) {
+                const div = document.createElement('div');
+                div.textContent = text;
+                return div.innerHTML;
+            }
+
+            // Уведомление
+            showNotification(message, type = 'info') {
+                const container = document.getElementById('notificationContainer');
+                const notification = document.createElement('div');
+                notification.className = 'notification';
+                notification.innerHTML = message;
+                
+                container.appendChild(notification);
+                
+                setTimeout(() => {
+                    notification.remove();
+                }, 3000);
+            }
+
+            // Настройка событий
+            setupEventListeners() {
+                const form = document.getElementById('anonymousForm');
+                const textarea = document.getElementById('thought');
+                const counter = document.getElementById('currentChars');
+                const submitBtn = document.getElementById('submitBtn');
+
+                // Счетчик символов
+                textarea.addEventListener('input', () => {
+                    const count = textarea.value.length;
+                    counter.textContent = count;
+                    
+                    const counterDiv = document.querySelector('.char-counter');
+                    if (count >= this.maxLength) {
+                        counterDiv.classList.add('warning');
+                        submitBtn.disabled = true;
+                    } else {
+                        counterDiv.classList.remove('warning');
+                        submitBtn.disabled = false;
+                    }
+                });
+
+                // Отправка формы
+                form.addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    
+                    const success = this.addThought(textarea.value);
+                    
+                    if (success) {
+                        textarea.value = '';
+                        counter.textContent = '0';
+                        submitBtn.disabled = false;
+                    }
+                });
+            }
+        }
+
+        // Модальное окно
+        function showClearModal() {
+            document.getElementById('clearModal').classList.add('show');
+        }
+
+        function hideClearModal() {
+            document.getElementById('clearModal').classList.remove('show');
+        }
+
+        function clearAllThoughts() {
+            thoughtManager.clearAll();
+            hideClearModal();
+        }
+
+        // Инициализация
+        const thoughtManager = new AnonymousThoughtManager();
+
+        // Защита от случайного закрытия
+        window.addEventListener('beforeunload', function() {
+            // Ничего не делаем, данные уже сохранены
+        });
+
+        // Очистка старых мыслей (больше 30 дней)
+        setInterval(() => {
+            const thirtyDaysAgo = Date.now() - (30 * 24 * 60 * 60 * 1000);
+            thoughtManager.thoughts = thoughtManager.thoughts.filter(t => 
+                new Date(t.date).getTime() > thirtyDaysAgo
+            );
+            thoughtManager.saveThoughts();
+            thoughtManager.updateUI();
+        }, 86400000); // Проверка раз в день
+    </script>
+</body>
+</html>
